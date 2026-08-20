@@ -1,0 +1,2748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The CPA — Certified Public Accountant Career Simulator</title>
+<style>
+  :root {
+    --bg: #070a0e;
+    --bg2: #0c1117;
+    --panel: #101720;
+    --panel2: #0b1016;
+    --panel-hover: #15202c;
+    --line: #1c2734;
+    --line2: #283747;
+    --line-bright: #3a4d62;
+    --ink: #d0dce5;
+    --ink-dim: #8b9ea8;
+    --ink-mut: #546876;
+    --green: #3fb950;
+    --green-d: #235c30;
+    --green-bg: rgba(63, 185, 80, 0.1);
+    --amber: #e5a32b;
+    --amber-d: #5c4114;
+    --amber-bg: rgba(229, 163, 43, 0.08);
+    --red: #f85149;
+    --red-d: #611815;
+    --red-bg: rgba(248, 81, 73, 0.12);
+    --blue: #388bfd;
+    --blue-d: #1d4375;
+    --cyan: #39c5cf;
+    --cyan-d: #174b4f;
+    --violet: #a371f7;
+    --violet-d: #412a68;
+    --gold: #f1b600;
+    --mono: ui-monospace, "SF Mono", "Cascadia Mono", "JetBrains Mono", Menlo, Consolas, monospace;
+    --sans: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background:
+      radial-gradient(1200px 700px at 50% -10%, #0d1a27 0%, var(--bg) 65%),
+      var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    min-height: 100vh;
+  }
+
+  /* Custom Monospace & Numeric */
+  .mono { font-family: var(--mono); }
+  .num { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  /* Custom Scrollbar */
+  ::-webkit-scrollbar { width: 7px; height: 7px; }
+  ::-webkit-scrollbar-track { background: var(--bg2); }
+  ::-webkit-scrollbar-thumb { background: var(--line2); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--line-bright); }
+
+  /* Screen Visibility */
+  .screen { display: none; min-height: 100vh; }
+  .screen.active { display: block; }
+  .wrap { max-width: 1200px; margin: 0 auto; padding: 0 20px; }
+  .hidden { display: none !important; }
+
+  /* Buttons & Form Elements */
+  button, input, select { font-family: inherit; }
+  button { cursor: pointer; border: none; background: none; }
+
+  .btn {
+    background: var(--panel);
+    color: var(--ink);
+    border: 1px solid var(--line2);
+    padding: 13px 18px;
+    font-size: 14.5px;
+    border-radius: 8px;
+    text-align: left;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: all 0.15s ease;
+    letter-spacing: 0.02em;
+  }
+  .btn:hover {
+    border-color: var(--blue);
+    background: var(--panel-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  }
+  .btn .tag {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-mut);
+    letter-spacing: 0.08em;
+  }
+  .btn.primary {
+    border-color: var(--green-d);
+    background: #0d2218;
+    color: #eafbee;
+  }
+  .btn.primary:hover {
+    border-color: var(--green);
+    background: #112d20;
+  }
+  .btn.danger {
+    border-color: var(--red-d);
+    background: #250e0d;
+    color: #ffdcd7;
+  }
+  .btn.danger:hover {
+    border-color: var(--red);
+    background: #361412;
+  }
+  .btn.ghost { background: transparent; }
+  .btn.inline { display: inline-flex; width: auto; gap: 10px; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; box-shadow: none; }
+
+  /* Badges */
+  .badge {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    border: 1px solid var(--line2);
+    border-radius: 5px;
+    padding: 3px 8px;
+    color: var(--ink-dim);
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+  }
+  .badge.aud { color: var(--violet); border-color: var(--violet-d); background: rgba(163, 113, 247, 0.08); }
+  .badge.far { color: var(--cyan); border-color: var(--cyan-d); background: rgba(57, 197, 207, 0.08); }
+  .badge.reg { color: var(--gold); border-color: #5c481f; background: rgba(241, 182, 0, 0.08); }
+  .badge.bar { color: #f0883e; border-color: #5c3518; background: rgba(240, 136, 62, 0.08); }
+  .badge.isc { color: #58a6ff; border-color: #1d4375; background: rgba(88, 166, 255, 0.08); }
+  .badge.tcp { color: #7ee787; border-color: #1b4b24; background: rgba(126, 231, 135, 0.08); }
+  .badge.crisis {
+    color: #fff;
+    background: #461411;
+    border-color: var(--red);
+    animation: pulse-danger 1.5s infinite;
+  }
+  .badge.diff-easy { color: var(--green); border-color: var(--green-d); }
+  .badge.diff-moderate { color: var(--amber); border-color: var(--amber-d); }
+  .badge.diff-hard { color: var(--red); border-color: var(--red-d); }
+  .badge.anchor { color: var(--violet); border-color: var(--violet-d); }
+  .badge.act { color: #eaf1f5; border-color: var(--line-bright); background: var(--panel2); }
+
+  @keyframes pulse-danger {
+    0%, 100% { background: #461411; box-shadow: 0 0 0 rgba(248, 81, 73, 0); }
+    50% { background: #681c18; box-shadow: 0 0 10px rgba(248, 81, 73, 0.5); }
+  }
+
+  /* ---------- STICKY STATUS BAR ---------- */
+  #statusbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: rgba(7, 10, 14, 0.94);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .status-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    font-family: var(--mono);
+    font-weight: 750;
+    letter-spacing: 0.12em;
+    font-size: 13px;
+    color: #eaf1f5;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+  }
+  .brand-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+    box-shadow: 0 0 8px var(--green);
+  }
+  .progress-chip {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 3px 8px;
+    letter-spacing: 0.06em;
+    background: var(--panel2);
+  }
+  .top-links {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .top-link {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 4px 8px;
+    border-radius: 4px;
+    transition: all 0.15s ease;
+  }
+  .top-link:hover {
+    color: var(--blue);
+    background: var(--panel);
+  }
+
+  .tickers {
+    display: flex;
+    gap: 6px;
+    margin-left: auto;
+    flex-wrap: wrap;
+    align-items: center;
+  }
+  .tk {
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 3px 8px;
+    min-width: 68px;
+    background: var(--panel2);
+    transition: background 0.6s ease;
+  }
+  .tk .lab {
+    font-family: var(--mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    color: var(--ink-mut);
+    text-transform: uppercase;
+  }
+  .tk .val {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    font-weight: 650;
+    font-variant-numeric: tabular-nums;
+  }
+  .tk .val.up { color: var(--green); }
+  .tk .val.down { color: var(--red); }
+  .tk .val.flat { color: var(--ink); }
+  .tk .val.warn { color: var(--amber); }
+
+  .flash-up { animation: fu 0.7s; }
+  .flash-down { animation: fd 0.7s; }
+  @keyframes fu {
+    0% { background: rgba(63, 185, 80, 0.3); border-color: var(--green); }
+    100% { background: var(--panel2); border-color: var(--line); }
+  }
+  @keyframes fd {
+    0% { background: rgba(248, 81, 73, 0.3); border-color: var(--red); }
+    100% { background: var(--panel2); border-color: var(--line); }
+  }
+
+  /* ---------- SCREEN: MENU ---------- */
+  #screen-menu .hero {
+    max-width: 820px;
+    margin: 0 auto;
+    padding: 56px 20px 40px;
+    text-align: center;
+  }
+  .curriculum-banner {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--cyan);
+    background: rgba(57, 197, 207, 0.08);
+    border: 1px solid var(--cyan-d);
+    border-radius: 20px;
+    padding: 5px 14px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+  .title {
+    font-size: clamp(40px, 7vw, 76px);
+    font-weight: 850;
+    letter-spacing: 0.03em;
+    margin: 0;
+    color: #f0f6fc;
+    text-shadow: 0 0 35px rgba(56, 139, 253, 0.18);
+  }
+  .title .accent { color: var(--gold); }
+  .subtitle {
+    color: var(--ink-dim);
+    font-size: 18px;
+    margin: 12px 0 6px;
+    font-weight: 400;
+  }
+  .rule {
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--line2), transparent);
+    margin: 32px 0;
+  }
+  .menu-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .howto {
+    max-width: 680px;
+    margin: 36px auto 0;
+    color: var(--ink-dim);
+    font-size: 13.5px;
+    text-align: left;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 18px 22px;
+    background: var(--panel2);
+    line-height: 1.6;
+  }
+  .howto b { color: #f0f6fc; }
+  .curriculum-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-top: 14px;
+  }
+  .curriculum-box {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+  .curriculum-box h5 {
+    margin: 0 0 4px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--cyan);
+  }
+  .footer-note {
+    text-align: center;
+    color: var(--ink-mut);
+    font-size: 11.5px;
+    padding: 36px 0 44px;
+    font-family: var(--mono);
+  }
+
+  /* ---------- SCREEN: ACT INTRO ---------- */
+  .act-card {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 50px 20px 70px;
+  }
+  .act-badge-lg {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.28em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .act-role {
+    font-size: clamp(32px, 5vw, 50px);
+    font-weight: 800;
+    margin: 8px 0 2px;
+    color: #f0f6fc;
+  }
+  .act-firm {
+    color: var(--ink-dim);
+    font-family: var(--mono);
+    font-size: 14px;
+    letter-spacing: 0.05em;
+  }
+  .act-block {
+    margin-top: 24px;
+    border-left: 2px solid var(--line2);
+    padding-left: 18px;
+  }
+  .act-block h4 {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+  }
+  .act-block.brief h4 { color: var(--blue); }
+  .act-block.chal h4 { color: var(--amber); }
+  .act-block.leg h4 { color: var(--green); }
+  .act-block.track h4 { color: var(--cyan); }
+  .act-block p { margin: 0; color: var(--ink); font-size: 14.5px; }
+
+  .track-selector {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+  }
+  @media (max-width: 700px) { .track-selector { grid-template-columns: 1fr; } }
+  .track-card {
+    background: var(--panel2);
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    padding: 14px;
+    text-align: left;
+    transition: all 0.15s ease;
+  }
+  .track-card:hover {
+    border-color: var(--cyan);
+    background: #0f1c24;
+  }
+  .track-card.active {
+    border-color: var(--cyan);
+    background: rgba(57, 197, 207, 0.12);
+    box-shadow: 0 0 15px rgba(57, 197, 207, 0.15);
+  }
+  .track-code {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 750;
+    color: var(--cyan);
+    margin-bottom: 2px;
+  }
+  .track-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: #f0f6fc;
+    margin-bottom: 6px;
+  }
+  .track-desc {
+    font-size: 11.5px;
+    color: var(--ink-dim);
+    line-height: 1.4;
+  }
+
+  .act-actions {
+    margin-top: 36px;
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- SCREEN: GAMEPLAY ---------- */
+  .game-grid {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+    display: grid;
+    grid-template-columns: 1fr 340px;
+    gap: 20px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .game-grid { grid-template-columns: 1fr; } }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+
+  .scn-head {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+    padding: 16px 18px 0;
+  }
+  .scn-client-bar {
+    margin: 12px 18px 0;
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 8px 12px;
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+    font-size: 12px;
+  }
+  .client-item { display: flex; gap: 6px; }
+  .client-item .clab { color: var(--ink-mut); font-family: var(--mono); text-transform: uppercase; font-size: 10px; }
+  .client-item .cval { color: var(--ink); font-weight: 550; }
+
+  .scn-title {
+    font-size: 24px;
+    font-weight: 750;
+    margin: 12px 18px 2px;
+    color: #f0f6fc;
+    letter-spacing: 0.01em;
+  }
+  .scn-reading {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+    margin: 0 18px 12px;
+    letter-spacing: 0.06em;
+  }
+  .scn-body { padding: 0 18px; }
+  .narrative {
+    color: var(--ink-dim);
+    font-size: 14.5px;
+    margin: 0 0 14px;
+    line-height: 1.6;
+  }
+
+  /* Exhibits & Tabs */
+  .exhibits-container {
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    margin: 0 0 16px;
+    overflow: hidden;
+    background: var(--panel2);
+  }
+  .exhibit-tabs {
+    display: flex;
+    background: #090e13;
+    border-bottom: 1px solid var(--line);
+    overflow-x: auto;
+  }
+  .exhibit-tab {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-mut);
+    padding: 8px 14px;
+    border-right: 1px solid var(--line);
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .exhibit-tab:hover { color: var(--ink); background: var(--panel2); }
+  .exhibit-tab.active {
+    color: var(--cyan);
+    background: var(--panel2);
+    border-bottom: 2px solid var(--cyan);
+    font-weight: 600;
+  }
+  .exhibit-content {
+    padding: 12px 14px;
+    font-size: 13.5px;
+    overflow-x: auto;
+  }
+  .exhibit-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  .exhibit-table th {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    background: #0d161e;
+    padding: 7px 10px;
+    text-align: left;
+    border-bottom: 1px solid var(--line2);
+  }
+  .exhibit-table td {
+    padding: 7px 10px;
+    border-bottom: 1px solid rgba(28, 39, 52, 0.7);
+    color: var(--ink);
+  }
+  .exhibit-table tr:last-child td { border-bottom: none; }
+  .exhibit-table td.num-cell {
+    font-family: var(--mono);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+  .ex-memo {
+    border-left: 3px solid var(--blue);
+    padding-left: 12px;
+    font-size: 13px;
+    color: var(--ink-dim);
+    line-height: 1.55;
+  }
+
+  .situation {
+    color: #f0f6fc;
+    font-size: 15.5px;
+    font-weight: 550;
+    margin: 0 0 16px;
+    border-left: 3px solid var(--gold);
+    padding: 10px 14px;
+    background: rgba(241, 182, 0, 0.06);
+    border-radius: 0 6px 6px 0;
+  }
+
+  .choices {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    padding: 4px 18px 22px;
+  }
+  .choice {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+    text-align: left;
+    width: 100%;
+    background: var(--panel2);
+    border: 1px solid var(--line2);
+    border-radius: 8px;
+    padding: 12px 15px;
+    color: var(--ink);
+    font-size: 14px;
+    transition: all 0.15s ease;
+    line-height: 1.45;
+  }
+  .choice:hover {
+    border-color: var(--blue);
+    background: #101c27;
+    transform: translateX(2px);
+  }
+  .choice .key {
+    font-family: var(--mono);
+    font-weight: 700;
+    color: var(--ink-mut);
+    border: 1px solid var(--line2);
+    border-radius: 5px;
+    min-width: 24px;
+    height: 24px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11.5px;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+  .choice:hover .key {
+    color: var(--blue);
+    border-color: var(--blue);
+  }
+
+  /* Side Panel */
+  .side .panel { margin-bottom: 16px; }
+  .side-h {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .wire {
+    max-height: 250px;
+    overflow-y: auto;
+  }
+  .wire-item {
+    padding: 8px 14px;
+    border-bottom: 1px solid rgba(28, 39, 52, 0.6);
+    font-size: 12px;
+    color: var(--ink-dim);
+    display: flex;
+    gap: 8px;
+    line-height: 1.4;
+  }
+  .wire-item .tick {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--ink-mut);
+    white-space: nowrap;
+    margin-top: 1px;
+  }
+  .wire-item.pos { color: var(--green); }
+  .wire-item.neg { color: var(--red); }
+  .wire-item.hl { color: var(--amber); }
+
+  .spark-wrap { padding: 12px 14px; }
+  .spark-lab {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--ink-mut);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  .meters { padding: 6px 14px 14px; }
+  .meter { margin-top: 10px; }
+  .meter .ml {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    margin-bottom: 3px;
+  }
+  .meter .bar {
+    height: 6px;
+    background: #090e13;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid var(--line);
+  }
+  .meter .fill { height: 100%; border-radius: 4px; transition: width 0.5s ease; }
+
+  /* ---------- MODALS & OVERLAYS ---------- */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    background: rgba(4, 7, 10, 0.78);
+    backdrop-filter: blur(4px);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    overflow-y: auto;
+    padding: 30px 16px;
+  }
+  .modal-card {
+    max-width: 760px;
+    width: 100%;
+    background: var(--panel);
+    border: 1px solid var(--line2);
+    border-radius: 12px;
+    box-shadow: 0 24px 70px rgba(0, 0, 0, 0.65);
+    margin: auto;
+    overflow: hidden;
+  }
+
+  .db-verdict {
+    padding: 18px 24px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .db-mark {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    padding: 6px 12px;
+    border-radius: 6px;
+    text-transform: uppercase;
+  }
+  .db-mark.good { color: #04170a; background: var(--green); }
+  .db-mark.mid { color: #1a1204; background: var(--amber); }
+  .db-mark.bad { color: #fff; background: var(--red); }
+  .db-pts {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--ink-dim);
+  }
+  .db-sec {
+    padding: 16px 24px;
+    border-bottom: 1px solid rgba(28, 39, 52, 0.7);
+  }
+  .db-sec:last-of-type { border-bottom: none; }
+  .db-sec h5 {
+    margin: 0 0 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-mut);
+  }
+  .db-sec p { margin: 0; font-size: 14px; color: var(--ink); line-height: 1.55; }
+  .db-sec.sol p, .db-sec.sol div { color: var(--ink-dim); font-size: 13.5px; }
+  .db-best {
+    border-left: 3px solid var(--green);
+    padding-left: 12px;
+    background: rgba(63, 185, 80, 0.06);
+    border-radius: 0 4px 4px 0;
+  }
+  .db-hist {
+    border-left: 3px solid var(--violet);
+    padding-left: 12px;
+    background: rgba(163, 113, 247, 0.06);
+    border-radius: 0 4px 4px 0;
+  }
+  .db-hist h5 { color: var(--violet); }
+  .db-deltas {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 14px 24px;
+    background: var(--panel2);
+    border-top: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+  }
+  .delta {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    padding: 4px 9px;
+    border-radius: 5px;
+    border: 1px solid var(--line2);
+  }
+  .delta.up { color: var(--green); border-color: var(--green-d); background: rgba(63, 185, 80, 0.08); }
+  .delta.down { color: var(--red); border-color: var(--red-d); background: rgba(248, 81, 73, 0.08); }
+  .db-actions {
+    padding: 16px 24px 22px;
+    display: flex;
+    justify-content: flex-end;
+    gap: 12px;
+  }
+
+  /* Crisis Alert Modal */
+  .crisis-modal-card {
+    border-color: var(--red);
+    box-shadow: 0 0 40px rgba(248, 81, 73, 0.35);
+  }
+  .crisis-header {
+    background: #36100e;
+    border-bottom: 1px solid var(--red);
+    padding: 18px 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .crisis-siren {
+    font-size: 24px;
+    animation: rotate-siren 2s infinite linear;
+  }
+  .crisis-title {
+    font-family: var(--mono);
+    font-size: 16px;
+    font-weight: 750;
+    letter-spacing: 0.1em;
+    color: #ffb4af;
+    text-transform: uppercase;
+  }
+
+  /* ---------- SCREEN: RESULTS ---------- */
+  .results {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 40px 20px 70px;
+  }
+  .res-head { text-align: center; margin-bottom: 26px; }
+  .res-kicker {
+    font-family: var(--mono);
+    letter-spacing: 0.28em;
+    font-size: 12px;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .res-title {
+    font-size: 36px;
+    font-weight: 800;
+    margin: 8px 0;
+    color: #f0f6fc;
+  }
+  .grade-wrap {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 22px;
+    margin: 18px 0 6px;
+  }
+  .grade {
+    font-family: var(--mono);
+    font-weight: 850;
+    font-size: 72px;
+    line-height: 1;
+    width: 110px;
+    height: 110px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--line2);
+    border-radius: 16px;
+  }
+  .grade.A { color: var(--green); border-color: var(--green-d); background: rgba(63, 185, 80, 0.08); }
+  .grade.B { color: var(--cyan); border-color: var(--cyan-d); background: rgba(57, 197, 207, 0.08); }
+  .grade.C { color: var(--amber); border-color: var(--amber-d); background: rgba(229, 163, 43, 0.08); }
+  .grade.D { color: #e07a3a; border-color: #5c3a1f; background: rgba(224, 122, 58, 0.08); }
+  .grade.F { color: var(--red); border-color: var(--red-d); background: rgba(248, 81, 73, 0.08); }
+  .res-score { font-family: var(--mono); color: var(--ink-dim); text-align: left; }
+  .res-score b { color: #f0f6fc; font-size: 22px; }
+
+  .res-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+    margin-top: 24px;
+  }
+  @media (max-width: 780px) { .res-grid { grid-template-columns: 1fr; } }
+  .res-panel {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+  }
+  .res-panel h4 {
+    margin: 0 0 14px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-dim);
+  }
+  .statline {
+    display: flex;
+    justify-content: space-between;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(28, 39, 52, 0.6);
+    font-size: 13.5px;
+  }
+  .statline:last-child { border-bottom: none; }
+  .statline .v { font-family: var(--mono); font-variant-numeric: tabular-nums; }
+
+  .hist-recap { margin-top: 18px; }
+  .recap-item {
+    background: var(--panel2);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 10px;
+  }
+  .recap-item .rh {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-bottom: 6px;
+  }
+  .recap-item .rt { font-weight: 650; color: #f0f6fc; font-size: 14px; }
+  .recap-item p { margin: 4px 0 0; font-size: 13px; color: var(--ink-dim); }
+
+  .res-actions {
+    margin-top: 32px;
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .chartbox { padding: 8px 4px; text-align: center; }
+  .legend {
+    display: flex;
+    gap: 16px;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-dim);
+    margin-top: 8px;
+  }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .swatch { width: 12px; height: 3px; display: inline-block; border-radius: 2px; }
+
+  /* ---------- SCREEN: FREE PLAY / PEDIA ---------- */
+  .page {
+    max-width: 1060px;
+    margin: 0 auto;
+    padding: 36px 20px 70px;
+  }
+  .page-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .page-title { font-size: 32px; font-weight: 800; color: #f0f6fc; margin: 0; }
+  .page-sub { color: var(--ink-mut); font-size: 14px; }
+
+  .filters {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 18px 0;
+  }
+  .chip {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    padding: 6px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--line2);
+    background: var(--panel2);
+    color: var(--ink-dim);
+    text-transform: uppercase;
+    transition: all 0.15s ease;
+  }
+  .chip:hover { border-color: var(--blue); }
+  .chip.on {
+    color: #04170a;
+    background: var(--cyan);
+    border-color: var(--cyan);
+    font-weight: 600;
+  }
+
+  .search-bar {
+    width: 100%;
+    max-width: 400px;
+    background: var(--panel2);
+    border: 1px solid var(--line2);
+    border-radius: 6px;
+    padding: 9px 14px;
+    color: var(--ink);
+    font-size: 13.5px;
+    outline: none;
+    transition: border-color 0.15s ease;
+  }
+  .search-bar:focus { border-color: var(--blue); }
+
+  .fp-cards {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 760px) { .fp-cards { grid-template-columns: 1fr; } }
+  .fp-card {
+    text-align: left;
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    transition: all 0.15s ease;
+  }
+  .fp-card:hover {
+    border-color: var(--blue);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+  }
+  .fp-card .fh { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 8px; }
+  .fp-card .ft { font-weight: 650; color: #f0f6fc; font-size: 15.5px; margin-bottom: 3px; }
+  .fp-card .fr { font-family: var(--mono); font-size: 11px; color: var(--ink-mut); }
+  .fp-card .done { float: right; font-family: var(--mono); font-size: 10.5px; color: var(--green); }
+
+  .pedia-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  @media (max-width: 760px) { .pedia-list { grid-template-columns: 1fr; } }
+  .pedia-card {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 16px 18px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .pedia-card:hover {
+    border-color: var(--cyan);
+    transform: translateY(-1px);
+  }
+  .pedia-card h4 { margin: 0 0 4px; color: var(--cyan); font-size: 16px; }
+  .pedia-card .pr { font-family: var(--mono); font-size: 10.5px; color: var(--ink-mut); margin-bottom: 8px; letter-spacing: 0.05em; }
+  .pedia-card p { margin: 0; font-size: 13.5px; color: var(--ink-dim); line-height: 1.5; }
+  .pedia-card.locked {
+    opacity: 0.6;
+    border-style: dashed;
+    cursor: default;
+  }
+  .pedia-card.locked:hover { transform: none; border-color: var(--line); }
+
+  .empty {
+    color: var(--ink-mut);
+    text-align: center;
+    padding: 50px 20px;
+    font-size: 14.5px;
+  }
+
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--line);
+    position: sticky;
+    top: 0;
+    background: rgba(7, 10, 14, 0.92);
+    backdrop-filter: blur(8px);
+    z-index: 20;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+
+  <!-- ============ MENU ============ -->
+  <section id="screen-menu" class="screen active">
+    <div class="hero">
+      <div class="curriculum-banner">AICPA &amp; NASBA CPA Evolution (2024+) Curriculum</div>
+      <h1 class="title">THE <span class="accent">CPA</span></h1>
+      <p class="subtitle" id="menu-tagline">Certified Public Accountant Career Simulator</p>
+      <div class="rule"></div>
+      <div class="menu-actions">
+        <button class="btn primary" onclick="Game.newCampaign()">
+          <span>Career Campaign</span><span class="tag">Act I → Act II → Act III</span>
+        </button>
+        <button class="btn" id="btn-continue" onclick="Game.continueCampaign()">
+          <span>Continue Career</span><span class="tag" id="continue-tag">—</span>
+        </button>
+        <button class="btn" onclick="Game.openFreePlay()">
+          <span>Free Play — Drill Bank</span><span class="tag">AUD · FAR · REG · BAR · ISC · TCP</span>
+        </button>
+        <button class="btn ghost" onclick="Game.openPedia()">
+          <span>CPA Pedia Catalog</span><span class="tag" id="pedia-tag">0 unlocked</span>
+        </button>
+        <button class="btn danger" onclick="Game.resetAllData()" style="margin-top: 10px;">
+          <span>Reset Career Data</span><span class="tag">Clear Save</span>
+        </button>
+      </div>
+      <div class="howto">
+        <b>Simulation Architecture.</b> You navigate an authentic career across three pivotal stages: <b>Act I (Staff Associate)</b>, <b>Act II (Senior Manager / Controller)</b>, and <b>Act III (Audit Partner / CFO)</b> with specialized tracks in <b>BAR</b>, <b>ISC</b>, or <b>TCP</b>.
+        <br><br>
+        Analyze realistic accounting exhibits (Trial Balances, ASC Codifications, Form 1040/1120 tax schedules, Audit Confirmations) and resolve complex mathematical and ethical dilemmas. Every decision applies real-world consequences and unlocks authoritative GAAP / GAAS / IRC worked solutions.
+        <div class="curriculum-grid">
+          <div class="curriculum-box">
+            <h5>3 Core Subjects</h5>
+            <div>• <b>AUD</b>: Auditing &amp; Attestation<br>• <b>FAR</b>: Financial Accounting &amp; Reporting<br>• <b>REG</b>: Taxation &amp; Regulation</div>
+          </div>
+          <div class="curriculum-box">
+            <h5>3 Discipline Tracks</h5>
+            <div>• <b>BAR</b>: Business Analysis &amp; Rep (CFO)<br>• <b>ISC</b>: Info Systems &amp; Controls (IT Audit)<br>• <b>TCP</b>: Tax Compliance &amp; Planning (Partner)</div>
+          </div>
+        </div>
+      </div>
+      <div class="footer-note">The CPA Simulator · 100% Standalone · Zero External Dependencies · Local Storage Persistence</div>
+    </div>
+  </section>
+
+  <!-- ============ ACT INTRO ============ -->
+  <section id="screen-act-intro" class="screen">
+    <div class="act-card" id="act-card"></div>
+  </section>
+
+  <!-- ============ GAMEPLAY ============ -->
+  <section id="screen-game" class="screen">
+    <header id="statusbar">
+      <div class="status-inner">
+        <span class="brand"><span class="brand-dot"></span>THE CPA<span style="color:var(--gold)"> ▪</span></span>
+        <span class="progress-chip" id="progress-chip">—</span>
+        <div class="top-links">
+          <button class="top-link" onclick="Game.toMenu()" title="Auto-saved">Menu</button>
+          <button class="top-link" onclick="Game.openPedia()">Pedia</button>
+        </div>
+        <div class="tickers" id="tickers"></div>
+      </div>
+    </header>
+    <div class="game-grid">
+      <main>
+        <div class="panel" id="scenario-panel"></div>
+      </main>
+      <aside class="side">
+        <div class="panel">
+          <div class="side-h">Audit &amp; Market Wire</div>
+          <div class="wire" id="wire"></div>
+        </div>
+        <div class="panel">
+          <div class="side-h">Realization (P&amp;L)</div>
+          <div class="spark-wrap" id="spark"></div>
+        </div>
+        <div class="panel">
+          <div class="side-h">Professional Standing</div>
+          <div class="meters" id="meters"></div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Debrief Modal Overlay -->
+    <div class="overlay hidden" id="debrief">
+      <div class="modal-card" id="debrief-card"></div>
+    </div>
+
+    <!-- Crisis Alert Modal Overlay -->
+    <div class="overlay hidden" id="crisis-alert">
+      <div class="modal-card crisis-modal-card" id="crisis-alert-card"></div>
+    </div>
+  </section>
+
+  <!-- ============ RESULTS ============ -->
+  <section id="screen-results" class="screen">
+    <div class="results" id="results"></div>
+  </section>
+
+  <!-- ============ FREE PLAY ============ -->
+  <section id="screen-freeplay" class="screen">
+    <div class="topbar">
+      <button class="btn ghost inline" onclick="Game.toMenu()"><span>‹ MAIN MENU</span></button>
+      <button class="btn ghost inline" onclick="Game.openPedia()"><span>CPA PEDIA ›</span></button>
+    </div>
+    <div class="page">
+      <div class="page-head">
+        <h2 class="page-title">Free Play — Drill Bank</h2>
+        <span class="page-sub">Practice targeted scenarios across all 6 CPA Evolution subjects. No career stakes.</span>
+      </div>
+      <div>
+        <div class="filters" id="fp-subjects"></div>
+        <div class="filters" id="fp-acts"></div>
+        <div class="filters" style="margin-top: 10px;">
+          <input type="text" id="fp-search" class="search-bar" placeholder="Search scenarios by title, client, or topic..." oninput="FP.search(this.value)">
+        </div>
+      </div>
+      <div class="fp-list" id="fp-list" style="margin-top: 20px;"></div>
+    </div>
+  </section>
+
+  <!-- ============ CPA PEDIA ============ -->
+  <section id="screen-pedia" class="screen">
+    <div class="topbar">
+      <button class="btn ghost inline" onclick="Game.toMenu()"><span>‹ MAIN MENU</span></button>
+      <button class="btn ghost inline" onclick="Game.openFreePlay()"><span>FREE PLAY ›</span></button>
+    </div>
+    <div class="page">
+      <div class="page-head">
+        <h2 class="page-title">CPA Pedia</h2>
+        <span class="page-sub">Authoritative GAAP, GAAS, IRC, and IT control concept cards unlocked across your career.</span>
+      </div>
+      <div>
+        <div class="filters" id="pedia-subjects"></div>
+        <div class="filters" style="margin-top: 10px;">
+          <input type="text" id="pedia-search" class="search-bar" placeholder="Search concepts by term, rule citation, or standard..." oninput="Pedia.search(this.value)">
+        </div>
+      </div>
+      <div class="pedia-list" id="pedia-list" style="margin-top: 20px;"></div>
+    </div>
+  </section>
+
+  <!-- Card Detail Modal Overlay -->
+  <div class="overlay hidden" id="pedia-modal">
+    <div class="modal-card" id="pedia-modal-card"></div>
+  </div>
+
+</div>
+
+<!-- Content Script Loading -->
+<script src="content-core.js"></script>
+<script src="content-disciplines.js"></script>
+<script src="content-crises.js"></script>
+<script src="content-pedia.js"></script>
+
+<!-- Core Game Engine -->
+<script>
+(function() {
+  "use strict";
+
+  // =========================================================================
+  // 1. Content Consolidation & Defaults Fallback
+  // =========================================================================
+  const DEFAULT_META = {
+    title: "The CPA — Certified Public Accountant Career Simulator",
+    tagline: "Master US GAAP, GAAS Auditing Standards, and the Internal Revenue Code through high-stakes career decisions.",
+    version: "1.0.0"
+  };
+
+  const DEFAULT_ACTS = {
+    1: {
+      role: "Staff Associate / Junior Accountant",
+      firm: "Apex Assurance & Advisory LLP — Core Audit & Tax Pool",
+      level: "Core (AUD, FAR, REG)",
+      difficulty: "Foundational Standards",
+      intro: "You have joined Apex Assurance & Advisory LLP right out of university. The firm is entering busy season. Your workpapers will be scrutinized by senior managers, engagement partners, and PCAOB inspectors.",
+      challenge: "Execute substantive procedures, foot trial balances, verify bank and AR confirmations, compute individual tax schedules, and maintain uncompromised professional skepticism.",
+      legacy: "The junior associate whose workpapers never require re-testing."
+    },
+    2: {
+      role: "Senior Associate / Accounting Manager",
+      firm: "Apex Technical Practice & Corporate Controller Desk",
+      level: "Advanced Core & Cross-Discipline",
+      difficulty: "Supervisory Judgment & Technical Accounting",
+      intro: "Promoted to Senior Associate / Manager, you now supervise client engagements and draft technical accounting memorandums on revenue recognition, leases, and deferred taxes.",
+      challenge: "Resolve contentious management adjustments, evaluate internal control deficiencies (SOX 404), calibrate detection risk, and defend technical GAAP positions against aggressive CFOs.",
+      legacy: "The manager who caught the off-balance sheet liabilities before the regulators arrived."
+    },
+    3: {
+      role: "Audit Partner / Chief Financial Officer (CFO)",
+      firm: "Executive Practice Leadership & Corporate Boardroom",
+      level: "Specialized Disciplines (BAR / ISC / TCP)",
+      difficulty: "Executive Governance & Crisis Defense",
+      intro: "You have ascended to the partnership and executive leadership. You now sign audit opinions, manage audit committee relationships, and navigate high-stakes restatement and independence emergencies.",
+      challenge: "Select your discipline specialization track, protect public capital markets integrity, handle SEC 8-K restatements, and uphold the AICPA Code of Conduct under immense executive pressure.",
+      legacy: "The partner who stood firm when management demanded a clean opinion on fabricated numbers."
+    }
+  };
+
+  // Base Scenarios Fallback (Guarantees immediate zero-crash playability)
+  const FALLBACK_SCENARIOS = [
+    {
+      id: "AUD-ACT1-001",
+      subject: "AUD",
+      act: 1,
+      title: "Search for Unrecorded Liabilities",
+      type: "quantitative",
+      difficulty: "moderate",
+      reading: "AU-C 500 / AU-C 330 / ASC 210",
+      anchor: "Enron & SPEs",
+      client: {
+        name: "Apex Logistics Corp.",
+        industry: "Freight & Transportation",
+        revenue: "$45,000,000",
+        auditContext: "Year-end December 31 audit fieldwork. You are performing the search for unrecorded liabilities in Accounts Payable."
+      },
+      prompt: "During your post-balance-sheet search for unrecorded liabilities, you examine January cash disbursements following the December 31 year-end. You discover four vendor disbursements. Determine the required year-end AP adjusting accrual.",
+      evidence: [
+        {
+          title: "Workpaper AP-4: January Disbursement Sample",
+          type: "table",
+          content: [
+            ["Check #", "Payee", "Amount", "Invoice Date", "Period Received / FOB Terms"],
+            ["CK-8812", "Atlas Fuel Supply", "$42,000", "Dec 28", "Fuel delivered Dec 29 (Consumed in Dec)"],
+            ["CK-8815", "Vanguard Tires Inc.", "$18,500", "Jan 03", "Shipped Dec 30, Received Jan 4 (FOB Destination)"],
+            ["CK-8819", "Apex Parts Depot", "$26,000", "Dec 27", "Shipped Dec 29, Received Jan 3 (FOB Shipping Point)"],
+            ["CK-8824", "Metro Legal LLC", "$15,000", "Jan 10", "Legal services rendered in Nov-Dec"]
+          ]
+        }
+      ],
+      question: "Which disbursements MUST be accrued as Accounts Payable as of December 31?",
+      options: [
+        {
+          id: "A",
+          text: "Accrue CK-8812 ($42,000), CK-8819 ($26,000), and CK-8824 ($15,000) for a total of $83,000.",
+          isCorrect: true,
+          statDeltas: { auditQuality: 15, ethics: 5, clientTrust: 0, risk: -10, billablePL: 250, xp: 120 },
+          consequence: "Your senior reviews your workpaper and signs off immediately. You correctly included in-transit FOB Shipping Point goods and accrued services while properly excluding FOB Destination goods received in January."
+        },
+        {
+          id: "B",
+          text: "Accrue all four items for a total of $101,500.",
+          isCorrect: false,
+          statDeltas: { auditQuality: -5, ethics: 0, clientTrust: -10, risk: 5, billablePL: -100, xp: 30 },
+          consequence: "The client disputes your proposed entry. CK-8815 was shipped FOB Destination and not received until January 4, so title and liability did not pass in December."
+        },
+        {
+          id: "C",
+          text: "Accrue only CK-8812 ($42,000) and CK-8824 ($15,000) for $57,000, excluding in-transit inventory.",
+          isCorrect: false,
+          statDeltas: { auditQuality: -10, ethics: -5, clientTrust: 5, risk: 15, billablePL: -50, xp: 20 },
+          consequence: "You missed CK-8819. Under FOB Shipping Point, title and liability pass to Apex when shipped on Dec 29."
+        },
+        {
+          id: "D",
+          text: "No accrual needed because all disbursements were paid in the subsequent accounting period.",
+          isCorrect: false,
+          statDeltas: { auditQuality: -20, ethics: -15, clientTrust: 10, risk: 25, billablePL: -300, xp: 0 },
+          consequence: "Audit failure! You misunderstand the search for unrecorded liabilities, which is designed specifically to catch post-year-end payments for pre-year-end obligations."
+        }
+      ],
+      workedSolution: {
+        ruleCitation: "AICPA AU-C 500.A14-A20 / FASB ASC 210-10",
+        formulaText: "Unrecorded Liability = Fuel ($42K) + FOB Shipping Point in-transit ($26K) + Legal Services ($15K) = $83,000",
+        stepByStep: [
+          "1. CK-8812 ($42,000): Fuel received Dec 29 -> Title passed and benefit consumed in current year. Must accrue $42,000.",
+          "2. CK-8815 ($18,500): Shipped FOB Destination on Dec 30, received Jan 4. Title does not transfer until delivery in January. Do NOT accrue for Dec 31.",
+          "3. CK-8819 ($26,000): Shipped FOB Shipping Point on Dec 29. Title and risk of loss transferred to Apex upon shipment in December. Must accrue $26,000 in Inventory & AP.",
+          "4. CK-8824 ($15,000): Legal services performed in Nov-Dec. Obligation incurred prior to year-end despite January invoice. Must accrue $15,000.",
+          "5. Total Accrual Required = $42,000 + $26,000 + $15,000 = $83,000."
+        ],
+        conceptKey: "AUD_SEARCH_UNRECORDED_LIABILITIES"
+      },
+      conceptCard: {
+        term: "Search for Unrecorded Liabilities",
+        subject: "AUD",
+        reading: "AU-C 500 / AU-C 330",
+        explanation: "Audit procedure examining post-balance-sheet cash disbursements, vendor invoices, and receiving reports to identify liabilities incurred prior to year-end that were omitted from Accounts Payable. FOB Shipping Point goods shipped on or before year-end must be accrued."
+      }
+    }
+  ];
+
+  // Base Pedia Fallback
+  const FALLBACK_PEDIA = [
+    {
+      term: "Search for Unrecorded Liabilities",
+      subject: "AUD",
+      reading: "AU-C 500 / AU-C 330",
+      explanation: "A substantive audit procedure designed to detect omitted Accounts Payable by testing cash disbursements, vendor statements, and open receiving reports in the subsequent period for goods or services delivered on or before year-end.",
+      mnemonic: "Check dates, verify FOB terms (Shipping Point = buyer's inventory upon shipment; Destination = buyer's inventory upon arrival), and accrue unbilled services."
+    },
+    {
+      term: "ASC 606: 5-Step Revenue Model",
+      subject: "FAR",
+      reading: "FASB ASC 606",
+      explanation: "Comprehensive revenue standard: 1. Identify the contract with a customer; 2. Identify separate performance obligations; 3. Determine transaction price; 4. Allocate transaction price to performance obligations based on relative standalone selling prices (SSP); 5. Recognize revenue when or as performance obligations are satisfied.",
+      mnemonic: "I-I-D-A-R: Identify contract, Identify POs, Determine price, Allocate price, Recognize revenue."
+    },
+    {
+      term: "Audit Risk Model",
+      subject: "AUD",
+      reading: "AU-C 200 / PCAOB AS 1101",
+      explanation: "AR = IR × CR × DR = RMM × DR. Acceptable Audit Risk is the risk of issuing an unmodified opinion on materially misstated financial statements. Detection Risk is set inversely to RMM.",
+      mnemonic: "If Risk of Material Misstatement is HIGH, Detection Risk must be set LOW by performing more extensive, reliable substantive testing at year-end."
+    }
+  ];
+
+  // Consolidate Global Game Content
+  const MasterContent = {
+    meta: Object.assign({}, DEFAULT_META, (window.CPA_CONTENT && window.CPA_CONTENT.meta) || (window.GAME_CONTENT && window.GAME_CONTENT.meta)),
+    acts: Object.assign({}, DEFAULT_ACTS, (window.CPA_CONTENT && window.CPA_CONTENT.acts) || (window.GAME_CONTENT && window.GAME_CONTENT.acts)),
+    scenarios: [],
+    pedia: []
+  };
+
+  // Helper to normalize scenario objects
+  function normalizeScenario(s) {
+    if (!s) return null;
+    const scn = Object.assign({}, s);
+    
+    // Normalize options / choices
+    if (scn.choices && !scn.options) {
+      scn.options = scn.choices.map((c, idx) => ({
+        id: ["A", "B", "C", "D", "E"][idx] || String(idx + 1),
+        text: c.text || "",
+        isCorrect: c.correct != null ? c.correct : (c.points != null && c.points > 100),
+        statDeltas: c.deltas ? {
+          auditQuality: c.deltas.auditQuality || c.deltas.ethics || 0,
+          ethics: c.deltas.ethics || c.deltas.skepticism || 0,
+          clientTrust: c.deltas.clientTrust || c.deltas.trust || 0,
+          risk: c.deltas.risk || c.deltas.auditRisk || 0,
+          billablePL: c.deltas.billablePL || c.deltas.realization || c.deltas.pnl || 0,
+          xp: c.deltas.xp || c.deltas.knowledge || c.deltas.cpeKnowledge || 0
+        } : (c.statDeltas || {}),
+        consequence: c.consequence || "",
+        points: c.points
+      }));
+    } else if (scn.options && !scn.choices) {
+      scn.choices = scn.options.map(o => ({
+        text: o.text || "",
+        correct: o.isCorrect,
+        points: o.points != null ? o.points : (o.isCorrect ? (scn.difficulty === 'hard' ? 200 : scn.difficulty === 'easy' ? 100 : 150) : 30),
+        deltas: o.statDeltas,
+        consequence: o.consequence
+      }));
+    }
+
+    // Normalize workedSolution
+    if (!scn.workedSolution && scn.solution) {
+      scn.workedSolution = {
+        ruleCitation: scn.reading || "Authoritative Guidance",
+        formulaText: "",
+        stepByStep: Array.isArray(scn.solution) ? scn.solution : [scn.solution],
+        conceptKey: scn.conceptCard ? scn.conceptCard.term : ""
+      };
+    }
+
+    // Normalize exhibits / evidence
+    if (scn.exhibit && !scn.evidence) {
+      if (Array.isArray(scn.exhibit)) {
+        scn.evidence = scn.exhibit;
+      } else {
+        scn.evidence = [{
+          title: scn.exhibit.title || "Exhibit",
+          type: scn.exhibit.rows ? "table" : "memo",
+          content: scn.exhibit.rows || scn.exhibit.text || scn.exhibit.content || ""
+        }];
+      }
+    }
+
+    return scn;
+  }
+
+  // Pool all loaded sources
+  function buildMasterContent() {
+    const rawList = [];
+    if (window.CPA_CONTENT && window.CPA_CONTENT.scenarios) rawList.push(...window.CPA_CONTENT.scenarios);
+    if (window.CPA_CONTENT && window.CPA_CONTENT.crises) rawList.push(...window.CPA_CONTENT.crises);
+    if (window.GAME_CONTENT && window.GAME_CONTENT.scenarios) rawList.push(...window.GAME_CONTENT.scenarios);
+    if (window.CPA_CORE) rawList.push(...window.CPA_CORE);
+    if (window.CPA_CORE_SCENARIOS) rawList.push(...window.CPA_CORE_SCENARIOS);
+    if (window.CPA_DISCIPLINES) rawList.push(...window.CPA_DISCIPLINES);
+    if (window.CPA_DISCIPLINE_SCENARIOS) rawList.push(...window.CPA_DISCIPLINE_SCENARIOS);
+    if (window.CPA_CRISES) rawList.push(...window.CPA_CRISES);
+    if (window.CPA_CRISIS_SCENARIOS) rawList.push(...window.CPA_CRISIS_SCENARIOS);
+    
+    if (rawList.length === 0) rawList.push(...FALLBACK_SCENARIOS);
+
+    const seenIds = new Set();
+    MasterContent.scenarios = [];
+    rawList.forEach(item => {
+      const normalized = normalizeScenario(item);
+      if (normalized && !seenIds.has(normalized.id)) {
+        seenIds.add(normalized.id);
+        MasterContent.scenarios.push(normalized);
+      }
+    });
+
+    // Consolidate Pedia
+    const pediaRaw = [];
+    if (window.CPA_PEDIA) pediaRaw.push(...window.CPA_PEDIA);
+    if (window.CPA_CONTENT && window.CPA_CONTENT.pedia) pediaRaw.push(...window.CPA_CONTENT.pedia);
+    if (window.CPA_PEDIA_CARDS) {
+      if (Array.isArray(window.CPA_PEDIA_CARDS)) pediaRaw.push(...window.CPA_PEDIA_CARDS);
+      else pediaRaw.push(...Object.values(window.CPA_PEDIA_CARDS));
+    }
+    if (pediaRaw.length === 0) pediaRaw.push(...FALLBACK_PEDIA);
+
+    const seenTerms = new Set();
+    MasterContent.pedia = [];
+    pediaRaw.forEach(c => {
+      if (c && c.term && !seenTerms.has(c.term)) {
+        seenTerms.add(c.term);
+        MasterContent.pedia.push(c);
+      }
+    });
+
+    // Also harvest conceptCard definitions from every scenario
+    MasterContent.scenarios.forEach(s => {
+      if (s.conceptCard && s.conceptCard.term && !seenTerms.has(s.conceptCard.term)) {
+        seenTerms.add(s.conceptCard.term);
+        MasterContent.pedia.push(Object.assign({ subject: s.subject, reading: s.reading }, s.conceptCard));
+      }
+    });
+  }
+  buildMasterContent();
+
+  // Index scenarios
+  const scnById = {};
+  MasterContent.scenarios.forEach(s => { scnById[s.id] = s; });
+
+  // =========================================================================
+  // 2. Constants & Storage System
+  // =========================================================================
+  const SAVE_KEY = "cpa-sim-save-v1";
+  const PEDIA_KEY = "cpa-sim-pedia-v1";
+  const ACT_ORDER = [1, 2, 3];
+  const SUBJECT_ORDER = ["AUD", "FAR", "REG", "BAR", "ISC", "TCP", "CRISIS"];
+  const DIFF_MAX = { easy: 100, moderate: 150, hard: 200 };
+
+  const STAT0 = {
+    auditQuality: 75,   // 0 - 100 scale (starts strong at 75)
+    ethics: 85,         // 0 - 100 scale (starts high at 85)
+    clientTrust: 70,    // 0 - 100 scale (starts neutral-high at 70)
+    risk: 15,           // 0 - 100 scale (starts conservative at 15, INVERSE danger)
+    billablePL: 0,      // in $K (cumulative)
+    xp: 0               // cumulative Knowledge points
+  };
+
+  function subjectRank(sub) {
+    const idx = SUBJECT_ORDER.indexOf(sub);
+    return idx < 0 ? 99 : idx;
+  }
+
+  // Safe localStorage helper
+  function loadLocal(key) {
+    try {
+      const val = localStorage.getItem(key);
+      return val ? JSON.parse(val) : null;
+    } catch (e) {
+      console.warn("Storage access restricted, using memory session.", e);
+      return null;
+    }
+  }
+
+  function storeLocal(key, val) {
+    try {
+      localStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+      console.warn("Storage write failed.", e);
+    }
+  }
+
+  let S = null; // Active Session State
+  let pediaStore = loadLocal(PEDIA_KEY) || {}; // Persistent unlocked concepts map {term: card}
+
+  // Seed default pedia items into persistent store
+  FALLBACK_PEDIA.forEach(card => {
+    if (!pediaStore[card.term]) {
+      pediaStore[card.term] = card;
+    }
+  });
+
+  // =========================================================================
+  // 3. Utility Helpers
+  // =========================================================================
+  function $(id) { return document.getElementById(id); }
+  function esc(str) {
+    if (str == null) return "";
+    return String(str).replace(/[&<>"']/g, c => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    }[c]));
+  }
+  function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function fmtMoney(k) {
+    if (k == null || isNaN(k)) return "$0";
+    const sign = k > 0 ? "+" : (k < 0 ? "−" : "");
+    let abs = Math.abs(k);
+    if (abs >= 10000) abs = abs / 1000;
+    if (abs >= 1000) return sign + "$" + (abs / 1000).toFixed(2) + "M";
+    return sign + "$" + abs.toFixed(0) + "K";
+  }
+  function gradeFor(ratio) {
+    if (ratio >= 0.90) return "A";
+    if (ratio >= 0.80) return "B";
+    if (ratio >= 0.70) return "C";
+    if (ratio >= 0.60) return "D";
+    return "F";
+  }
+  function show(screenId) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    const target = $(screenId);
+    if (target) target.classList.add("active");
+    window.scrollTo(0, 0);
+  }
+
+  // =========================================================================
+  // 4. Session State Management
+  // =========================================================================
+  function freshSession(mode) {
+    return {
+      mode: mode || "campaign", // "campaign" | "freeplay"
+      actIndex: 0,
+      act: 1,
+      selectedDiscipline: "BAR", // Default Act III track
+      queue: [],
+      idx: 0,
+      turn: 0,
+      stats: Object.assign({}, STAT0),
+      lastDelta: {},
+      score: 0,
+      maxScore: 0,
+      subjectPerformance: {}, // subject -> { pts, max, correct, total }
+      statHist: [Object.assign({ t: 0 }, STAT0)],
+      scoreHist: [{ t: 0, you: 0, opt: 0 }],
+      wire: [],
+      recap: [],
+      crisis: { risk: false, ethics: false }
+    };
+  }
+
+  function bumpSubjectPerformance(subject, pts, max, correct) {
+    if (!S.subjectPerformance[subject]) {
+      S.subjectPerformance[subject] = { pts: 0, max: 0, correct: 0, total: 0 };
+    }
+    const sp = S.subjectPerformance[subject];
+    sp.pts += pts;
+    sp.max += max;
+    sp.total += 1;
+    if (correct) sp.correct += 1;
+  }
+
+  function buildCampaignQueue(actNum, discipline) {
+    buildMasterContent();
+    const actScenarios = MasterContent.scenarios.filter(s => {
+      if (s.trigger || s.subject === "CRISIS") return false;
+      if (s.act !== actNum) return false;
+      if (actNum === 3 && (s.subject === "BAR" || s.subject === "ISC" || s.subject === "TCP")) {
+        return s.subject === (discipline || "BAR");
+      }
+      return true;
+    });
+
+    // Group & order by subject
+    return actScenarios
+      .sort((a, b) => (subjectRank(a.subject) - subjectRank(b.subject)) || (a.id.localeCompare(b.id)))
+      .map(s => s.id);
+  }
+
+  // =========================================================================
+  // 5. Game Controller & Navigation
+  // =========================================================================
+  const Game = {
+    toMenu() {
+      refreshMenu();
+      show("screen-menu");
+    },
+
+    newCampaign() {
+      S = freshSession("campaign");
+      S.actIndex = 0;
+      S.act = ACT_ORDER[0];
+      startActIntro();
+    },
+
+    continueCampaign() {
+      const saved = loadLocal(SAVE_KEY);
+      if (!saved) return;
+      S = saved;
+      show("screen-game");
+      renderScenario();
+      renderDashboard();
+    },
+
+    resetAllData() {
+      if (confirm("Are you sure you want to reset your active career save? Persistent CPA Pedia unlocks will be preserved.")) {
+        try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+        refreshMenu();
+        alert("Career save cleared.");
+      }
+    },
+
+    setActIIITrack(track) {
+      if (S) S.selectedDiscipline = track;
+      document.querySelectorAll(".track-card").forEach(c => {
+        c.classList.toggle("active", c.getAttribute("data-track") === track);
+      });
+    },
+
+    beginAct() {
+      S.queue = buildCampaignQueue(S.act, S.selectedDiscipline);
+      S.idx = 0;
+      S.wire = [];
+      const a = MasterContent.acts[S.act] || DEFAULT_ACTS[S.act];
+      pushWire("Term begins — " + a.role + " (" + a.firm + ")", "hl");
+      saveIfCampaign();
+      show("screen-game");
+      renderScenario();
+      renderDashboard();
+    },
+
+    choose(optionIndex) {
+      resolveChoice(optionIndex);
+    },
+
+    continueTurn() {
+      advance();
+    },
+
+    openFreePlay() {
+      FP.render();
+      show("screen-freeplay");
+    },
+
+    playFree(id) {
+      S = freshSession("freeplay");
+      S.queue = [id];
+      S.idx = 0;
+      S.wire = [];
+      pushWire("Free Play Drill session initialized.", "hl");
+      show("screen-game");
+      renderScenario();
+      renderDashboard();
+    },
+
+    openPedia() {
+      Pedia.render();
+      show("screen-pedia");
+    }
+  };
+  window.Game = Game;
+
+  // =========================================================================
+  // 6. Act Introduction View
+  // =========================================================================
+  function startActIntro() {
+    const a = MasterContent.acts[S.act] || DEFAULT_ACTS[S.act];
+    const romn = { 1: "I", 2: "II", 3: "III" }[S.act];
+    
+    let trackHTML = "";
+    if (S.act === 3) {
+      trackHTML = `
+        <div class="act-block track">
+          <h4>Select Your CPA Evolution Discipline Specialization</h4>
+          <p>Under the CPA Evolution model, practice leaders specialize in one advanced domain. Choose your primary Act III leadership track:</p>
+          <div class="track-selector">
+            <div class="track-card ${S.selectedDiscipline==='BAR'?'active':''}" data-track="BAR" onclick="Game.setActIIITrack('BAR')">
+              <div class="track-code">BAR</div>
+              <div class="track-title">Business Analysis &amp; Reporting</div>
+              <div class="track-desc">Technical accounting, revenue &amp; lease modeling, ASC 805 acquisitions, cost variance analysis &amp; CFO advisory.</div>
+            </div>
+            <div class="track-card ${S.selectedDiscipline==='ISC'?'active':''}" data-track="ISC" onclick="Game.setActIIITrack('ISC')">
+              <div class="track-code">ISC</div>
+              <div class="track-title">Info Systems &amp; Controls</div>
+              <div class="track-desc">SOC 1/2 attestation, IT general controls (ITGC), COBIT/NIST cybersecurity, data privacy &amp; CISO advisory.</div>
+            </div>
+            <div class="track-card ${S.selectedDiscipline==='TCP'?'active':''}" data-track="TCP" onclick="Game.setActIIITrack('TCP')">
+              <div class="track-code">TCP</div>
+              <div class="track-title">Tax Compliance &amp; Planning</div>
+              <div class="track-desc">Advanced flow-through entities, multi-state nexus (SALT), international GILTI/FDII, trust taxation &amp; M&amp;A tax.</div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    $("act-card").innerHTML = `
+      <div class="act-badge-lg">Act ${romn} · ${esc(a.level)} · ${esc(a.difficulty)}</div>
+      <div class="act-role">${esc(a.role)}</div>
+      <div class="act-firm">${esc(a.firm)}</div>
+      <div class="act-block brief"><h4>The Practice Desk</h4><p>${esc(a.intro)}</p></div>
+      <div class="act-block chal"><h4>Your Mandate</h4><p>${esc(a.challenge)}</p></div>
+      ${trackHTML}
+      <div class="act-block leg"><h4>The Legacy</h4><p>${esc(a.legacy)}</p></div>
+      <div class="act-actions">
+        <button class="btn primary inline" onclick="Game.beginAct()">
+          <span>Begin ${esc(a.role)} Term</span><span class="tag">▶</span>
+        </button>
+        <button class="btn ghost inline" onclick="Game.toMenu()">
+          <span>Back to Menu</span>
+        </button>
+      </div>`;
+    show("screen-act-intro");
+  }
+
+  // =========================================================================
+  // 7. Scenario Rendering & Exhibit System
+  // =========================================================================
+  function currentScenario() {
+    return scnById[S.queue[S.idx]] || MasterContent.scenarios.find(s => s.id === S.queue[S.idx]);
+  }
+
+  function renderScenario() {
+    const s = currentScenario();
+    if (!s) { endOfQueue(); return; }
+
+    const isCrisis = s.subject === "CRISIS" || !!s.trigger;
+    const diffClass = "diff-" + (s.difficulty || "moderate");
+    const subClass = (s.subject || "aud").toLowerCase();
+
+    let badges = "";
+    if (isCrisis) {
+      badges += `<span class="badge crisis">⚠ Emergency Crisis</span>`;
+    } else {
+      badges += `<span class="badge act">Act ${{ 1: "I", 2: "II", 3: "III" }[s.act] || "I"}</span>`;
+    }
+    badges += `<span class="badge ${subClass}">${esc(s.subject)}</span>`;
+    badges += `<span class="badge ${diffClass}">${esc(s.difficulty || "moderate")}</span>`;
+    if (s.anchor) badges += `<span class="badge anchor">Scandal: ${esc(s.anchor)}</span>`;
+    badges += `<span class="badge">${s.type === 'quantitative' ? 'Calculation / Workpaper' : 'Professional Judgment'}</span>`;
+
+    // Client Info Bar
+    let clientHTML = "";
+    if (s.client) {
+      clientHTML = `
+        <div class="scn-client-bar">
+          <div class="client-item"><span class="clab">Client:</span><span class="cval">${esc(s.client.name)}</span></div>
+          <div class="client-item"><span class="clab">Industry:</span><span class="cval">${esc(s.client.industry)}</span></div>
+          ${s.client.revenue ? `<div class="client-item"><span class="clab">Revenue:</span><span class="cval">${esc(s.client.revenue)}</span></div>` : ""}
+          ${s.client.auditContext ? `<div class="client-item"><span class="clab">Context:</span><span class="cval">${esc(s.client.auditContext)}</span></div>` : ""}
+        </div>`;
+    }
+
+    // Exhibits with Tabs
+    let exhibitHTML = "";
+    if (s.evidence && s.evidence.length > 0) {
+      const tabs = s.evidence.map((ev, i) => `
+        <button class="exhibit-tab ${i === 0 ? 'active' : ''}" onclick="Engine.switchExhibitTab(${i})">
+          ${esc(ev.title || "Exhibit " + (i + 1))}
+        </button>`).join("");
+
+      const tabContents = s.evidence.map((ev, i) => {
+        let contentHTML = "";
+        if (ev.type === "table" && Array.isArray(ev.content)) {
+          const headerRow = ev.content[0] || [];
+          const dataRows = ev.content.slice(1);
+          contentHTML = `
+            <table class="exhibit-table">
+              <thead><tr>${headerRow.map(h => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+              <tbody>${dataRows.map(row => `<tr>${row.map((cell, cidx) => `<td class="${cidx > 0 && typeof cell === 'string' && (cell.startsWith('$') || !isNaN(cell.replace(/,/g, ''))) ? 'num-cell' : ''}">${esc(cell)}</td>`).join("")}</tr>`).join("")}</tbody>
+            </table>`;
+        } else if (typeof ev.content === "string") {
+          contentHTML = `<div class="ex-memo">${esc(ev.content).replace(/\n/g, "<br>")}</div>`;
+        } else if (typeof ev.content === "object") {
+          contentHTML = `<pre class="mono" style="font-size:12px;margin:0;color:var(--ink-dim)">${esc(JSON.stringify(ev.content, null, 2))}</pre>`;
+        }
+        return `<div class="exhibit-pane ${i === 0 ? '' : 'hidden'}" id="ex-pane-${i}">${contentHTML}</div>`;
+      }).join("");
+
+      exhibitHTML = `
+        <div class="exhibits-container">
+          <div class="exhibit-tabs">${tabs}</div>
+          <div class="exhibit-content">${tabContents}</div>
+        </div>`;
+    }
+
+    // Options / Choices Buttons
+    const keys = ["A", "B", "C", "D", "E"];
+    const optionsList = s.options || s.choices || [];
+    const choicesHTML = optionsList.map((opt, i) => `
+      <button class="choice" onclick="Game.choose(${i})">
+        <span class="key">${keys[i] || String(i + 1)}</span>
+        <span>${esc(opt.text)}</span>
+      </button>`).join("");
+
+    $("scenario-panel").innerHTML = `
+      <div class="scn-head">${badges}</div>
+      <div class="scn-title">${esc(s.title || s.reading)}</div>
+      <div class="scn-reading">Codification &amp; Standard: ${esc(s.reading || (s.workedSolution && s.workedSolution.ruleCitation) || "US GAAP / GAAS")}</div>
+      ${clientHTML}
+      <div class="scn-body">
+        ${s.prompt ? `<p class="narrative">${esc(s.prompt)}</p>` : (s.narrative ? `<p class="narrative">${esc(s.narrative)}</p>` : "")}
+        ${exhibitHTML}
+        <div class="situation">${esc(s.question || s.situation || "Select the most appropriate accounting / audit action:")}</div>
+      </div>
+      <div class="choices">${choicesHTML}</div>`;
+
+    if (s.wire) pushWire(s.wire, isCrisis ? "hl" : "");
+    renderWire();
+  }
+
+  // =========================================================================
+  // 8. Option Resolution & Scoring
+  // =========================================================================
+  function resolveChoice(optionIndex) {
+    const s = currentScenario();
+    if (!s) return;
+    const options = s.options || s.choices || [];
+    const chosen = options[optionIndex];
+    if (!chosen) return;
+
+    const maxPts = DIFF_MAX[s.difficulty] || 150;
+    const isCorrect = chosen.isCorrect != null ? chosen.isCorrect : (chosen.correct != null ? chosen.correct : false);
+    const pts = chosen.points != null ? chosen.points : (isCorrect ? maxPts : Math.round(maxPts * 0.20));
+    const ratio = maxPts > 0 ? pts / maxPts : 0;
+
+    // Apply Stat Deltas
+    const deltas = chosen.statDeltas || chosen.deltas || {};
+    const before = Object.assign({}, S.stats);
+
+    S.stats.auditQuality = clamp(S.stats.auditQuality + (deltas.auditQuality || (isCorrect ? 10 : -10)), 0, 100);
+    S.stats.ethics = clamp(S.stats.ethics + (deltas.ethics || (isCorrect ? 5 : -15)), 0, 100);
+    S.stats.clientTrust = clamp(S.stats.clientTrust + (deltas.clientTrust || (isCorrect ? 5 : -5)), 0, 100);
+    S.stats.risk = clamp(S.stats.risk + (deltas.risk || (isCorrect ? -5 : 15)), 0, 100);
+    let deltaPL = (deltas.billablePL != null ? deltas.billablePL : (deltas.pnl || (isCorrect ? 100 : -100)));
+    if (Math.abs(deltaPL) >= 10000) deltaPL = Math.round(deltaPL / 1000);
+    S.stats.billablePL += deltaPL;
+    S.stats.xp += (deltas.xp != null ? deltas.xp : (deltas.knowledge || (isCorrect ? 100 : 25)));
+
+    S.lastDelta = {
+      auditQuality: S.stats.auditQuality - before.auditQuality,
+      ethics: S.stats.ethics - before.ethics,
+      clientTrust: S.stats.clientTrust - before.clientTrust,
+      risk: S.stats.risk - before.risk,
+      billablePL: S.stats.billablePL - before.billablePL,
+      xp: S.stats.xp - before.xp
+    };
+
+    // Cumulative Scoring & History
+    S.score += pts;
+    S.maxScore += maxPts;
+    S.turn += 1;
+
+    bumpSubjectPerformance(s.subject || "AUD", pts, maxPts, isCorrect);
+    S.statHist.push(Object.assign({ t: S.turn }, S.stats));
+    S.scoreHist.push({ t: S.turn, you: S.score, opt: S.maxScore });
+
+    // Record Historical Recap
+    if (s.anchor || s.trigger || s.subject === "CRISIS") {
+      const best = findBestOption(s);
+      S.recap.push({
+        title: s.title,
+        anchor: s.anchor || "Crisis Interception",
+        subject: s.subject,
+        chosen: chosen.text,
+        wasBest: (optionIndex === best.idx),
+        history: s.history || (s.workedSolution ? s.workedSolution.stepByStep.join(" ") : ""),
+        bestText: best.opt.text
+      });
+    }
+
+    // Unlock Concept Card
+    if (s.conceptCard) {
+      unlockConcept(s.conceptCard);
+    }
+
+    // Market & Audit Wire Logging
+    const optLetter = ["A", "B", "C", "D", "E"][optionIndex] || String(optionIndex + 1);
+    pushWire("You chose (" + optLetter + "): " + shorten(chosen.text, 60), isCorrect ? "pos" : "neg");
+    logStatDeltaWire();
+
+    disableScenarioChoices();
+    renderDashboard();
+    renderDebrief(s, chosen, optionIndex, pts, maxPts, ratio);
+    saveIfCampaign();
+  }
+
+  function findBestOption(s) {
+    const opts = s.options || s.choices || [];
+    let bestIdx = 0;
+    let maxP = -1;
+    opts.forEach((o, i) => {
+      const p = o.points != null ? o.points : (o.isCorrect || o.correct ? (DIFF_MAX[s.difficulty] || 150) : 0);
+      if (p > maxP) { maxP = p; bestIdx = i; }
+    });
+    return { idx: bestIdx, opt: opts[bestIdx] || opts[0] };
+  }
+
+  function shorten(str, maxLen) {
+    if (!str) return "";
+    return str.length > maxLen ? str.slice(0, maxLen - 1) + "…" : str;
+  }
+
+  function disableScenarioChoices() {
+    document.querySelectorAll("#scenario-panel .choice").forEach(b => {
+      b.disabled = true;
+      b.style.opacity = "0.5";
+      b.onclick = null;
+    });
+  }
+
+  // =========================================================================
+  // 9. Debrief Modal & Crisis Trigger Engine
+  // =========================================================================
+  function renderDebrief(s, chosen, optionIndex, pts, maxPts, ratio) {
+    let markClass, markText;
+    const isCorrect = chosen.isCorrect != null ? chosen.isCorrect : (chosen.correct != null ? chosen.correct : false);
+
+    if (s.type === 'quantitative') {
+      markClass = isCorrect ? "good" : "bad";
+      markText = isCorrect ? "Correct Solution" : "Incorrect Calculation";
+    } else {
+      if (ratio >= 0.85) { markClass = "good"; markText = "Optimal Call"; }
+      else if (ratio >= 0.45) { markClass = "mid"; markText = "Acceptable Call"; }
+      else { markClass = "bad"; markText = "Costly Misjudgment"; }
+    }
+
+    const best = findBestOption(s);
+    const showBest = (optionIndex !== best.idx);
+
+    // Delta Badges
+    const deltasHTML = [];
+    const dm = S.lastDelta;
+    function addDeltaBadge(label, val, formatter, isInverse) {
+      if (val !== 0 && val != null) {
+        const isGood = isInverse ? val < 0 : val > 0;
+        const sign = val > 0 ? "+" : "−";
+        const formatted = formatter ? formatter(Math.abs(val)) : Math.abs(val);
+        deltasHTML.push(`<span class="delta ${isGood ? 'up' : 'down'}">${label} ${sign}${formatted}</span>`);
+      }
+    }
+    addDeltaBadge("Audit Quality", dm.auditQuality);
+    addDeltaBadge("Ethics", dm.ethics);
+    addDeltaBadge("Client Trust", dm.clientTrust);
+    addDeltaBadge("Risk", dm.risk, null, true);
+    addDeltaBadge("Realization", dm.billablePL, v => fmtMoney(v).replace(/^[+−]/, ''));
+    addDeltaBadge("XP", dm.xp);
+
+    let html = `
+      <div class="db-verdict">
+        <span class="db-mark ${markClass}">${markText}</span>
+        <span class="db-pts">${pts} / ${maxPts} pts (+${dm.xp || 0} XP)</span>
+      </div>
+      <div class="db-sec">
+        <h5>Workplace &amp; Regulatory Consequence</h5>
+        <p>${esc(chosen.consequence || (isCorrect ? "Properly tested and documented according to standards." : "Marked deficient during supervisory review." ))}</p>
+      </div>`;
+
+    if (showBest && best.opt) {
+      html += `
+        <div class="db-sec">
+          <div class="db-best">
+            <h5>Model Accounting / Audit Response</h5>
+            <p>${esc(best.opt.text)}</p>
+          </div>
+        </div>`;
+    }
+
+    // Step-by-Step Worked Solution
+    const ws = s.workedSolution;
+    if (ws) {
+      let solutionSteps = "";
+      if (ws.formulaText) {
+        solutionSteps += `<div style="font-family:var(--mono);color:var(--gold);margin-bottom:8px;font-size:13px;"><b>Formula:</b> ${esc(ws.formulaText)}</div>`;
+      }
+      if (ws.stepByStep && Array.isArray(ws.stepByStep)) {
+        solutionSteps += ws.stepByStep.map(st => `<div style="margin-bottom:4px;">${esc(st)}</div>`).join("");
+      } else if (ws.stepByStep) {
+        solutionSteps += `<div>${esc(ws.stepByStep)}</div>`;
+      }
+      html += `
+        <div class="db-sec sol">
+          <h5>Worked GAAP / GAAS / IRC Solution [${esc(ws.ruleCitation || "Authoritative Guidance")}]</h5>
+          ${solutionSteps}
+        </div>`;
+    } else if (s.solution) {
+      html += `
+        <div class="db-sec sol">
+          <h5>Worked Solution</h5>
+          <p>${esc(s.solution)}</p>
+        </div>`;
+    }
+
+    if (s.history) {
+      html += `
+        <div class="db-sec">
+          <div class="db-hist">
+            <h5>How It Actually Played Out in Accounting History</h5>
+            <p>${esc(s.history)}</p>
+          </div>
+        </div>`;
+    }
+
+    if (s.conceptCard) {
+      html += `
+        <div class="db-sec">
+          <h5>Added to CPA Pedia</h5>
+          <p><b style="color:var(--cyan)">${esc(s.conceptCard.term)}</b> [${esc(s.conceptCard.reading || s.subject)}] — ${esc(s.conceptCard.explanation)}</p>
+        </div>`;
+    }
+
+    html += `<div class="db-deltas">${deltasHTML.join("") || '<span class="db-pts">No standing change</span>'}</div>`;
+
+    const isLastTurn = (S.idx >= S.queue.length - 1);
+    const nextLabel = S.mode === 'freeplay'
+      ? "Back to Free Play"
+      : (isLastTurn ? (S.act === 3 ? "See Career Verdict" : "End of Act Review") : "Next Scenario ▶");
+
+    html += `
+      <div class="db-actions">
+        <button class="btn primary inline" onclick="Game.continueTurn()">
+          <span>${nextLabel}</span><span class="tag">↵</span>
+        </button>
+      </div>`;
+
+    $("debrief-card").innerHTML = html;
+    $("debrief").classList.remove("hidden");
+    $("debrief").scrollTop = 0;
+  }
+
+  // Advance turn / Check Dynamic Crisis
+  function advance() {
+    $("debrief").classList.add("hidden");
+    if (S.mode === 'freeplay') { Game.openFreePlay(); return; }
+
+    // Dynamic Crisis Check
+    if (!S.crisis.risk && S.stats.risk > 90) {
+      S.crisis.risk = true;
+      triggerCrisisInterception("risk", "crisis-restatement", "RISK DESK: Material Misstatement Exposure breached 90. SEC 8-K Restatement Audit Triggered!");
+      return;
+    }
+    if (!S.crisis.ethics && S.stats.ethics < 20) {
+      S.crisis.ethics = true;
+      triggerCrisisInterception("ethics", "crisis-independence", "COMPLIANCE DESK: Ethics & Independence dropped below 20. PCAOB Special Investigation Triggered!");
+      return;
+    }
+
+    S.idx += 1;
+    if (S.idx >= S.queue.length) {
+      endOfQueue();
+      return;
+    }
+    renderScenario();
+    renderDashboard();
+    saveIfCampaign();
+  }
+
+  function triggerCrisisInterception(type, crisisId, wireMsg) {
+    pushWire(wireMsg, "neg");
+    
+    // Check if crisis scenario exists in MasterContent
+    let crisisScn = scnById[crisisId] || MasterContent.scenarios.find(s => s.id === crisisId || s.subject === "CRISIS");
+    if (!crisisScn) {
+      crisisScn = {
+        id: crisisId,
+        subject: "CRISIS",
+        act: S.act,
+        title: type === "risk" ? "SEC Restatement Emergency (Wirecard / Satyam Pattern)" : "PCAOB Independence Subpoena (Arthur Andersen Pattern)",
+        type: "crisis",
+        difficulty: "hard",
+        reading: "PCAOB AS 2401 / SEC Reg S-X / AICPA ET 1.200",
+        prompt: type === "risk"
+          ? "CRISIS: Material unrecorded liabilities and fictitious cash balances have been discovered. The Audit Committee demands an emergency response."
+          : "CRISIS: A material independence violation and prohibited consulting arrangement was exposed. Regulators are issuing immediate subpoenas.",
+        options: [
+          {
+            id: "A",
+            text: "Demand full transparent disclosure, withdraw the clean opinion, and report to the Audit Committee/SEC.",
+            isCorrect: true,
+            statDeltas: { auditQuality: 25, ethics: 30, clientTrust: -20, risk: -40, billablePL: -150, xp: 250 },
+            consequence: "You upheld the public trust despite heavy financial fallout."
+          },
+          {
+            id: "B",
+            text: "Attempt to quietly resolve the issue in next quarter's adjustments to protect billing.",
+            isCorrect: false,
+            statDeltas: { auditQuality: -30, ethics: -40, clientTrust: -30, risk: 40, billablePL: -500, xp: 0 },
+            consequence: "Catastrophic failure. Criminal charges and immediate loss of license."
+          }
+        ],
+        workedSolution: {
+          ruleCitation: "AU-C 560 / PCAOB AS 2401",
+          stepByStep: ["Immediate formal withdrawal of opinion is mandatory when previously issued reports are unreliable."],
+          conceptKey: "CRISIS_DEFENSE"
+        }
+      };
+      scnById[crisisId] = crisisScn;
+      MasterContent.scenarios.push(crisisScn);
+    }
+
+    // Splice crisis into queue
+    S.queue.splice(S.idx + 1, 0, crisisScn.id);
+
+    // Render Emergency Alert Modal
+    $("crisis-alert-card").innerHTML = `
+      <div class="crisis-header">
+        <span class="crisis-siren">🚨</span>
+        <span class="crisis-title">Regulatory Emergency Interception</span>
+      </div>
+      <div class="db-sec">
+        <h3 style="color:var(--red);margin:0 0 10px;">${type === 'risk' ? 'CRITICAL RISK THRESHOLD BREACHED' : 'SEVERE INDEPENDENCE FAILURE'}</h3>
+        <p>${type === 'risk' ? 'Your Risk Exposure exceeded 90. Material misstatements have surfaced that threaten capital markets integrity. An immediate SEC/PCAOB inquiry has been inserted into your desk queue.' : 'Your Ethics score collapsed below 20. An emergency compliance investigation has been initiated.'}</p>
+      </div>
+      <div class="db-actions">
+        <button class="btn danger inline" onclick="Engine.dismissCrisisAlert()">
+          <span>Take Emergency Action</span><span class="tag">🚨</span>
+        </button>
+      </div>`;
+
+    $("crisis-alert").classList.remove("hidden");
+  }
+
+  function endOfQueue() {
+    if (S.mode === 'freeplay') {
+      Game.openFreePlay();
+      return;
+    }
+    renderResults();
+    show("screen-results");
+  }
+
+  // =========================================================================
+  // 10. Dashboard, Meters, Wire, and Sparkline
+  // =========================================================================
+  function renderDashboard() {
+    const a = MasterContent.acts[S.act] || DEFAULT_ACTS[S.act];
+    if (S.mode === 'freeplay') {
+      $("progress-chip").textContent = "FREE PLAY · DRILL MODE";
+    } else {
+      const romn = { 1: "I", 2: "II", 3: "III" }[S.act];
+      $("progress-chip").textContent = "ACT " + romn + " · " + Math.min(S.idx + 1, S.queue.length) + " / " + S.queue.length + " · " + a.role;
+    }
+
+    // Tickers
+    const d = S.lastDelta || {};
+    const tickers = [
+      tickerBox("Quality", S.stats.auditQuality, d.auditQuality, false),
+      tickerBox("Ethics", S.stats.ethics, d.ethics, false),
+      tickerBox("Trust", S.stats.clientTrust, d.clientTrust, false),
+      tickerBox("Risk", S.stats.risk, d.risk, true),
+      tickerBox("Realization", fmtMoney(S.stats.billablePL), d.billablePL, false),
+      tickerBox("XP", S.stats.xp, d.xp, false),
+      tickerBox("Score", S.score, null, false)
+    ];
+    $("tickers").innerHTML = tickers.join("");
+
+    renderSparkline();
+    renderStandingMeters();
+    renderWire();
+  }
+
+  function tickerBox(label, val, delta, isInverse) {
+    let cls = "flat";
+    if (delta > 0) cls = isInverse ? "down" : "up";
+    else if (delta < 0) cls = isInverse ? "up" : "down";
+    
+    let flash = "";
+    if (delta > 0) flash = isInverse ? "flash-down" : "flash-up";
+    else if (delta < 0) flash = isInverse ? "flash-up" : "flash-down";
+
+    return `
+      <div class="tk ${flash}">
+        <div class="lab">${label}</div>
+        <div class="val ${cls}">${val}</div>
+      </div>`;
+  }
+
+  function renderSparkline() {
+    const hist = S.statHist || [{ billablePL: 0 }];
+    const vals = hist.map(h => h.billablePL || 0);
+    const w = 310, h = 64, pad = 6;
+    const min = Math.min(...vals, 0);
+    const max = Math.max(...vals, 0);
+    const span = (max - min) || 1;
+    const n = vals.length;
+
+    const x = i => n <= 1 ? pad : pad + i * (w - 2 * pad) / (n - 1);
+    const y = v => h - pad - ((v - min) / span) * (h - 2 * pad);
+
+    const dpath = vals.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    const zeroY = y(0);
+    const lastVal = vals[vals.length - 1];
+    const col = lastVal >= 0 ? "var(--green)" : "var(--red)";
+
+    $("spark").innerHTML = `
+      <div class="spark-lab"><span>Cumulative Realization</span><span class="num" style="color:${col}">${fmtMoney(lastVal)}</span></div>
+      <svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none">
+        <line x1="${pad}" y1="${zeroY.toFixed(1)}" x2="${w - pad}" y2="${zeroY.toFixed(1)}" stroke="var(--line2)" stroke-dasharray="3 3"/>
+        <path d="${dpath}" fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round"/>
+      </svg>`;
+  }
+
+  function renderStandingMeters() {
+    const rows = [
+      ["Audit Quality", S.stats.auditQuality, S.stats.auditQuality >= 70 ? "var(--green)" : (S.stats.auditQuality >= 50 ? "var(--amber)" : "var(--red)")],
+      ["Ethics & Independence", S.stats.ethics, S.stats.ethics >= 70 ? "var(--violet)" : (S.stats.ethics >= 40 ? "var(--amber)" : "var(--red)")],
+      ["Client Trust", S.stats.clientTrust, "var(--blue)"],
+      ["Risk Exposure", S.stats.risk, S.stats.risk > 70 ? "var(--red)" : (S.stats.risk > 40 ? "var(--amber)" : "var(--green)")]
+    ];
+
+    $("meters").innerHTML = rows.map(r => `
+      <div class="meter">
+        <div class="ml"><span>${r[0]}</span><span class="num">${r[1]}/100</span></div>
+        <div class="bar"><div class="fill" style="width:${r[1]}%;background:${r[2]}"></div></div>
+      </div>`).join("");
+  }
+
+  // Wire Logger
+  let tickCounter = 510; // 08:30 start
+  function tickLabel() {
+    tickCounter += 15;
+    const h = 8 + Math.floor(tickCounter / 60) % 12;
+    const m = tickCounter % 60;
+    return String(h).padStart(2, "0") + ":" + String(m).padStart(2, "0");
+  }
+
+  function pushWire(text, tone) {
+    if (!S) return;
+    if (!S.wire) S.wire = [];
+    S.wire.unshift({ text, tone: tone || "", tick: tickLabel() });
+    if (S.wire.length > 16) S.wire.pop();
+  }
+
+  function logStatDeltaWire() {
+    const d = S.lastDelta;
+    if (d.billablePL) pushWire("Billing Realization " + (d.billablePL > 0 ? "+" : "−") + fmtMoney(Math.abs(d.billablePL)).replace(/^[+−]/, ''), d.billablePL > 0 ? "pos" : "neg");
+    if (d.risk) pushWire("Risk Desk: exposure " + (d.risk > 0 ? "increased +" : "decreased −") + Math.abs(d.risk), d.risk > 0 ? "neg" : "pos");
+    if (d.ethics) pushWire("Independence & Ethics " + (d.ethics > 0 ? "reinforced +" : "eroded −") + Math.abs(d.ethics), d.ethics > 0 ? "pos" : "neg");
+  }
+
+  function renderWire() {
+    if (!S || !S.wire) return;
+    $("wire").innerHTML = S.wire.map(w => `
+      <div class="wire-item ${w.tone}">
+        <span class="tick">${w.tick}</span>
+        <span>${esc(w.text)}</span>
+      </div>`).join("") || `<div class="wire-item">Awaiting desk flow…</div>`;
+  }
+
+  // =========================================================================
+  // 11. Results Screen & SVG Charts
+  // =========================================================================
+  function renderResults() {
+    const ratio = S.maxScore > 0 ? S.score / S.maxScore : 0;
+    const g = gradeFor(ratio);
+    const isFinal = (S.act === 3);
+    const romn = { 1: "I", 2: "II", 3: "III" }[S.act];
+    const a = MasterContent.acts[S.act] || DEFAULT_ACTS[S.act];
+
+    // Summary Stats
+    const statsList = [
+      ["Cumulative Score", S.score + " / " + S.maxScore + " pts"],
+      ["Accuracy Ratio", Math.round(ratio * 100) + "%"],
+      ["Billable Realization", fmtMoney(S.stats.billablePL)],
+      ["Audit Quality", S.stats.auditQuality + " / 100"],
+      ["Ethics & Independence", S.stats.ethics + " / 100"],
+      ["Client Trust", S.stats.clientTrust + " / 100"],
+      ["Risk Exposure", S.stats.risk + " / 100"],
+      ["Knowledge XP", S.stats.xp + " XP"]
+    ];
+    const statsHTML = statsList.map(r => `<div class="statline"><span>${r[0]}</span><span class="v">${r[1]}</span></div>`).join("");
+
+    // Subject Mastery Bars
+    const subjects = Object.keys(S.subjectPerformance);
+    const masteryHTML = subjects.map(sub => {
+      const sp = S.subjectPerformance[sub];
+      const m = sp.max > 0 ? sp.pts / sp.max : 0;
+      const col = m >= 0.80 ? "var(--green)" : (m >= 0.60 ? "var(--amber)" : "var(--red)");
+      return `
+        <div class="meter">
+          <div class="ml"><span>${esc(sub)}</span><span class="num">${sp.correct}/${sp.total} · ${Math.round(m * 100)}%</span></div>
+          <div class="bar"><div class="fill" style="width:${Math.round(m * 100)}%;background:${col}"></div></div>
+        </div>`;
+    }).join("") || `<p class="page-sub">No subject data recorded.</p>`;
+
+    // Dual-Line Trajectory Chart
+    const trajectoryChart = renderTrajectorySVG();
+
+    // History Recap
+    let recapHTML = "";
+    if (S.recap && S.recap.length > 0) {
+      recapHTML = `
+        <div class="hist-recap">
+          <div class="res-panel">
+            <h4>You vs Accounting History (Scandal Retrospective)</h4>
+            ${S.recap.map(r => `
+              <div class="recap-item">
+                <div class="rh">
+                  <span class="badge anchor">${esc(r.anchor)}</span>
+                  <span class="badge ${r.wasBest ? 'diff-easy' : 'diff-hard'}">${r.wasBest ? 'Matched Standards' : 'Diverged from Standards'}</span>
+                </div>
+                <div class="rt">${esc(r.title)}</div>
+                <p><b style="color:var(--ink)">Your Decision:</b> ${esc(r.chosen)}</p>
+                ${r.history ? `<p><b style="color:var(--violet)">Historical Outcome:</b> ${esc(r.history)}</p>` : ""}
+              </div>`).join("")}
+          </div>
+        </div>`;
+    }
+
+    const nextActionBtn = isFinal
+      ? `<button class="btn primary inline" onclick="Game.toMenu()"><span>Complete Career Campaign</span><span class="tag">★</span></button>`
+      : `<button class="btn primary inline" onclick="Results.nextAct()"><span>Advance to Act ${{ 1: 'II', 2: 'III' }[S.act]}</span><span class="tag">▶</span></button>`;
+
+    $("results").innerHTML = `
+      <div class="res-head">
+        <div class="res-kicker">${isFinal ? "Career Milestone" : "End of Act " + romn} · ${esc(a.role)}</div>
+        <div class="res-title">${isFinal ? "The Certified Public Accountant" : "Act " + romn + " Practice Review"}</div>
+        <div class="grade-wrap">
+          <div class="grade ${g}">${g}</div>
+          <div class="res-score">Final Standing<br><b>${S.score}</b> / ${S.maxScore} pts<br>${Math.round(ratio * 100)}% Model Answer Alignment</div>
+        </div>
+      </div>
+      <div class="res-grid">
+        <div class="res-panel"><h4>Standing Dimensions</h4>${statsHTML}</div>
+        <div class="res-panel"><h4>CPA Evolution Subject Mastery</h4>${masteryHTML}</div>
+      </div>
+      <div class="res-grid" style="margin-top:18px">
+        <div class="res-panel">
+          <h4>Performance Trajectory (You vs Textbook-Optimal)</h4>
+          <div class="chartbox">${trajectoryChart}</div>
+          <div class="legend">
+            <span><span class="swatch" style="background:var(--green)"></span>Your Path</span>
+            <span><span class="swatch" style="background:var(--ink-mut)"></span>Textbook Max</span>
+          </div>
+        </div>
+        <div class="res-panel">
+          <h4>Forensic Verdict</h4>
+          <p class="page-sub" style="font-size:14px;color:var(--ink-dim);line-height:1.6;">${generateVerdict(ratio, S)}</p>
+        </div>
+      </div>
+      ${recapHTML}
+      <div class="res-actions">
+        ${nextActionBtn}
+        <button class="btn ghost inline" onclick="Game.openPedia()"><span>CPA Pedia</span></button>
+        <button class="btn ghost inline" onclick="Game.toMenu()"><span>Main Menu</span></button>
+      </div>`;
+
+    if (isFinal) {
+      try { localStorage.removeItem(SAVE_KEY); } catch(e){}
+    }
+  }
+
+  function generateVerdict(ratio, session) {
+    let verdict = "";
+    if (ratio >= 0.90) {
+      verdict = "Outstanding. You demonstrated impeccable technical GAAP rigor, unwavering professional skepticism, and superior engagement leadership.";
+    } else if (ratio >= 0.75) {
+      verdict = "Commendable. You handled the majority of complex accounting and auditing judgments with solid technical competence.";
+    } else if (ratio >= 0.60) {
+      verdict = "Marginal. Fundamental knowledge is evident, but multiple technical oversights or aggressive client concessions compromised audit quality.";
+    } else {
+      verdict = "Deficient. Substantial audit misjudgments and procedural non-compliance occurred. Re-study the authoritative solutions in Free Play.";
+    }
+
+    if (session.stats.ethics < 40) {
+      verdict += " Warning: Your Ethics & Independence score deteriorated dangerously; in the accounting profession, integrity is non-negotiable.";
+    } else if (session.stats.risk > 70) {
+      verdict += " Caution: Your Risk Exposure ran uncomfortably high; unmitigated audit risk invites severe regulatory scrutiny.";
+    }
+    return verdict;
+  }
+
+  function renderTrajectorySVG() {
+    const you = S.scoreHist.map(p => p.you);
+    const opt = S.scoreHist.map(p => p.opt);
+    const w = 360, h = 150, pad = 10;
+    const maxV = Math.max(opt[opt.length - 1] || 1, 1);
+    const n = you.length;
+
+    const x = i => n <= 1 ? pad : pad + i * (w - 2 * pad) / (n - 1);
+    const y = v => h - pad - (v / maxV) * (h - 2 * pad);
+
+    const pathOpt = opt.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+    const pathYou = you.map((v, i) => (i ? "L" : "M") + x(i).toFixed(1) + " " + y(v).toFixed(1)).join(" ");
+
+    return `
+      <svg width="100%" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" style="max-height:160px">
+        <path d="${pathOpt}" fill="none" stroke="var(--ink-mut)" stroke-width="2" stroke-dasharray="4 4"/>
+        <path d="${pathYou}" fill="none" stroke="var(--green)" stroke-width="2.5" stroke-linejoin="round"/>
+      </svg>`;
+  }
+
+  const Results = {
+    nextAct() {
+      S.actIndex += 1;
+      if (S.actIndex >= ACT_ORDER.length) {
+        Game.toMenu();
+        return;
+      }
+      S.act = ACT_ORDER[S.actIndex];
+      startActIntro();
+      saveIfCampaign();
+    }
+  };
+  window.Results = Results;
+
+  // =========================================================================
+  // 12. Free Play / Drill Bank
+  // =========================================================================
+  let fpSubject = "ALL";
+  let fpAct = "ALL";
+  let fpQuery = "";
+
+  const FP = {
+    setSubject(sub) { fpSubject = sub; FP.render(); },
+    setAct(act) { fpAct = act; FP.render(); },
+    search(q) { fpQuery = q.toLowerCase(); FP.render(); },
+
+    render() {
+      buildMasterContent();
+      const subjects = ["ALL", "AUD", "FAR", "REG", "BAR", "ISC", "TCP", "CRISIS"];
+      $("fp-subjects").innerHTML = subjects.map(s => `
+        <button class="chip ${fpSubject === s ? 'on' : ''}" onclick="FP.setSubject('${s}')">${s === 'ALL' ? 'All Subjects' : s}</button>
+      `).join("");
+
+      const acts = ["ALL", "Act I", "Act II", "Act III"];
+      $("fp-acts").innerHTML = acts.map((a, i) => {
+        const val = i === 0 ? "ALL" : i;
+        return `<button class="chip ${fpAct === val ? 'on' : ''}" onclick="FP.setAct('${val}')">${a}</button>`;
+      }).join("");
+
+      const filtered = MasterContent.scenarios.filter(s => {
+        if (fpSubject !== "ALL" && s.subject !== fpSubject) return false;
+        if (fpAct !== "ALL" && s.act !== Number(fpAct)) return false;
+        if (fpQuery) {
+          const matchTitle = (s.title || "").toLowerCase().includes(fpQuery);
+          const matchClient = (s.client && s.client.name || "").toLowerCase().includes(fpQuery);
+          const matchReading = (s.reading || "").toLowerCase().includes(fpQuery);
+          const matchPrompt = (s.prompt || "").toLowerCase().includes(fpQuery);
+          if (!matchTitle && !matchClient && !matchReading && !matchPrompt) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $("fp-list").innerHTML = `<div class="empty">No scenarios match your filter criteria.</div>`;
+        return;
+      }
+
+      $("fp-list").innerHTML = `
+        <div class="fp-cards">
+          ${filtered.map(s => {
+            const isStudied = s.conceptCard && pediaStore[s.conceptCard.term];
+            const subClass = (s.subject || "aud").toLowerCase();
+            return `
+              <button class="fp-card" onclick="Game.playFree('${s.id}')">
+                ${isStudied ? '<span class="done">✓ Studied</span>' : ''}
+                <div class="fh">
+                  <span class="badge ${subClass}">${esc(s.subject)}</span>
+                  <span class="badge diff-${s.difficulty || 'moderate'}">${esc(s.difficulty || 'moderate')}</span>
+                  <span class="badge act">Act ${{ 1: "I", 2: "II", 3: "III" }[s.act] || "I"}</span>
+                  ${s.anchor ? `<span class="badge anchor">${esc(s.anchor)}</span>` : ''}
+                </div>
+                <div class="ft">${esc(s.title || s.reading)}</div>
+                <div class="fr">Standard: ${esc(s.reading || (s.workedSolution && s.workedSolution.ruleCitation) || "US GAAP")}</div>
+              </button>`;
+          }).join("")}
+        </div>`;
+    }
+  };
+  window.FP = FP;
+
+  // =========================================================================
+  // 13. CPA Pedia Catalog
+  // =========================================================================
+  let pediaSubject = "ALL";
+  let pediaQuery = "";
+
+  function unlockConcept(card) {
+    if (!card || !card.term) return;
+    if (!pediaStore[card.term]) {
+      pediaStore[card.term] = card;
+      storeLocal(PEDIA_KEY, pediaStore);
+    }
+  }
+
+  const Pedia = {
+    setSubject(sub) { pediaSubject = sub; Pedia.render(); },
+    search(q) { pediaQuery = q.toLowerCase(); Pedia.render(); },
+
+    showDetail(term) {
+      const card = pediaStore[term] || MasterContent.pedia.find(c => c.term === term);
+      if (!card) return;
+
+      $("pedia-modal-card").innerHTML = `
+        <div class="db-verdict">
+          <span class="db-mark good">${esc(card.subject || "CPA")}</span>
+          <span class="db-pts">${esc(card.reading || "Codification Standard")}</span>
+        </div>
+        <div class="db-sec">
+          <h3 style="color:var(--cyan);margin:0 0 10px;">${esc(card.term)}</h3>
+          <p>${esc(card.explanation)}</p>
+        </div>
+        ${card.mnemonic ? `
+          <div class="db-sec">
+            <div class="db-best">
+              <h5>Memory Mnemonic / Rule Summary</h5>
+              <p>${esc(card.mnemonic)}</p>
+            </div>
+          </div>` : ""}
+        <div class="db-actions">
+          <button class="btn primary inline" onclick="Engine.closePediaModal()">
+            <span>Close</span>
+          </button>
+        </div>`;
+      $("pedia-modal").classList.remove("hidden");
+    },
+
+    render() {
+      buildMasterContent();
+      const subjects = ["ALL", "AUD", "FAR", "REG", "BAR", "ISC", "TCP"];
+      $("pedia-subjects").innerHTML = subjects.map(s => `
+        <button class="chip ${pediaSubject === s ? 'on' : ''}" onclick="Pedia.setSubject('${s}')">${s === 'ALL' ? 'All Subjects' : s}</button>
+      `).join("");
+
+      const allCards = MasterContent.pedia;
+      const filtered = allCards.filter(c => {
+        if (pediaSubject !== "ALL" && c.subject !== pediaSubject) return false;
+        if (pediaQuery) {
+          const matchTerm = (c.term || "").toLowerCase().includes(pediaQuery);
+          const matchExpl = (c.explanation || "").toLowerCase().includes(pediaQuery);
+          const matchRead = (c.reading || "").toLowerCase().includes(pediaQuery);
+          if (!matchTerm && !matchExpl && !matchRead) return false;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        $("pedia-list").innerHTML = `<div class="empty">No concept cards found.</div>`;
+        return;
+      }
+
+      $("pedia-list").innerHTML = filtered.map(card => {
+        const isUnlocked = !!pediaStore[card.term];
+        if (isUnlocked) {
+          return `
+            <div class="pedia-card" onclick="Pedia.showDetail('${esc(card.term).replace(/'/g, "\\'")}')">
+              <span class="badge ${card.subject ? card.subject.toLowerCase() : 'aud'}" style="float:right">${esc(card.subject || "CORE")}</span>
+              <h4>${esc(card.term)}</h4>
+              <div class="pr">${esc(card.reading || "")}</div>
+              <p>${esc(card.explanation)}</p>
+            </div>`;
+        } else {
+          return `
+            <div class="pedia-card locked">
+              <span class="badge" style="float:right">🔒 Locked</span>
+              <h4>${esc(card.term)}</h4>
+              <div class="pr">${esc(card.reading || "")}</div>
+              <p style="color:var(--ink-mut)">Play career scenarios to unlock this concept card.</p>
+            </div>`;
+        }
+      }).join("");
+    }
+  };
+  window.Pedia = Pedia;
+
+  // =========================================================================
+  // 14. Engine Helpers & Event Listeners
+  // =========================================================================
+  const Engine = {
+    switchExhibitTab(tabIndex) {
+      document.querySelectorAll(".exhibit-tab").forEach((tab, i) => {
+        tab.classList.toggle("active", i === tabIndex);
+      });
+      document.querySelectorAll(".exhibit-pane").forEach((pane, i) => {
+        pane.classList.toggle("hidden", i !== tabIndex);
+      });
+    },
+
+    dismissCrisisAlert() {
+      $("crisis-alert").classList.add("hidden");
+      S.idx += 1;
+      renderScenario();
+      renderDashboard();
+    },
+
+    closePediaModal() {
+      $("pedia-modal").classList.add("hidden");
+    }
+  };
+  window.Engine = Engine;
+
+  function saveIfCampaign() {
+    if (S && S.mode === 'campaign') {
+      storeLocal(SAVE_KEY, S);
+    }
+  }
+
+  function refreshMenu() {
+    buildMasterContent();
+    $("menu-tagline").textContent = MasterContent.meta.tagline;
+    const saved = loadLocal(SAVE_KEY);
+    const contBtn = $("btn-continue");
+    if (saved) {
+      contBtn.disabled = false;
+      const romn = { 1: "I", 2: "II", 3: "III" }[saved.act] || "I";
+      $("continue-tag").textContent = "Act " + romn + " · " + (saved.stats ? saved.stats.xp : 0) + " XP";
+    } else {
+      contBtn.disabled = true;
+      $("continue-tag").textContent = "no save";
+    }
+    $("pedia-tag").textContent = Object.keys(pediaStore).length + " unlocked";
+  }
+
+  // Keyboard Shortcuts (1-4, A-D, Enter)
+  document.addEventListener("keydown", e => {
+    // If debrief overlay is active
+    if (!$("debrief").classList.contains("hidden")) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        Game.continueTurn();
+      }
+      return;
+    }
+
+    // If pedia modal is active
+    if (!$("pedia-modal").classList.contains("hidden")) {
+      if (e.key === "Escape" || e.key === "Enter") {
+        e.preventDefault();
+        Engine.closePediaModal();
+      }
+      return;
+    }
+
+    // If crisis alert is active
+    if (!$("crisis-alert").classList.contains("hidden")) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        Engine.dismissCrisisAlert();
+      }
+      return;
+    }
+
+    // Gameplay Screen shortcuts
+    if ($("screen-game").classList.contains("active")) {
+      const keyMap = {
+        "1": 0, "2": 1, "3": 2, "4": 3, "5": 4,
+        "a": 0, "b": 1, "c": 2, "d": 3, "e": 4,
+        "A": 0, "B": 1, "C": 2, "D": 3, "E": 4
+      };
+      if (e.key in keyMap) {
+        const s = currentScenario();
+        const opts = s ? (s.options || s.choices || []) : [];
+        const optIdx = keyMap[e.key];
+        if (optIdx < opts.length) {
+          Game.choose(optIdx);
+        }
+      }
+    }
+  });
+
+  // =========================================================================
+  // 15. Application Boot
+  // =========================================================================
+  refreshMenu();
+})();
+</script>
+</body>
+</html>
